@@ -200,6 +200,76 @@
         }
         .section-title i { color: var(--accent-purple); font-size: 14px; }
 
+        /* ===== SECTION TITLE HERO (บันทึกข้อมูล / บันทึกต้นทุนวัสดุ) ===== */
+        .section-title-hero {
+            display: flex; align-items: center; gap: 12px;
+        }
+        .section-title-hero .hero-icon {
+            width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+        }
+        .section-title-hero .hero-icon-form {
+            background: linear-gradient(135deg, rgba(124,92,252,0.5), rgba(79,142,247,0.4));
+            border: 1px solid rgba(124,92,252,0.6);
+            box-shadow: 0 0 14px rgba(124,92,252,0.35);
+            color: #fff;
+        }
+        .section-title-hero .hero-icon-cost {
+            background: linear-gradient(135deg, rgba(244,66,113,0.45), rgba(228,64,251,0.35));
+            border: 1px solid rgba(244,66,113,0.55);
+            box-shadow: 0 0 14px rgba(244,66,113,0.3);
+            color: #fff;
+        }
+        .section-title-hero .hero-text {
+            font-size: 14pt; font-weight: 800;
+            letter-spacing: 0.04em;
+            line-height: 1.2;
+        }
+        .section-title-hero .hero-text-form {
+            background: linear-gradient(135deg, #fff 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .section-title-hero .hero-text-cost {
+            background: linear-gradient(135deg, #fff 0%, var(--accent-pink) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .section-title-hero .hero-sub {
+            font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-secondary); margin-top: 1px;
+        }
+
+        /* header bar ของ sidebar บันทึกข้อมูล */
+        .card-header-bar-form {
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-radius: 18px 18px 0 0;
+            background: linear-gradient(135deg, rgba(124,92,252,0.18) 0%, rgba(79,142,247,0.08) 100%);
+            position: relative; overflow: hidden;
+        }
+        .card-header-bar-form::before {
+            content: ''; position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
+        }
+
+        /* section bar ของ บันทึกต้นทุนวัสดุ */
+        .cost-section-bar {
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            display: flex; align-items: center;
+            background: linear-gradient(135deg, rgba(244,66,113,0.15), rgba(228,64,251,0.08));
+            border: 1px solid rgba(244,66,113,0.3);
+            position: relative; overflow: hidden;
+        }
+        .cost-section-bar::before {
+            content: ''; position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, var(--danger), var(--accent-pink));
+        }
+
         /* ===== STAT CARDS ===== */
         .stat-card {
             border-radius: 14px;
@@ -497,8 +567,14 @@
         <!-- SIDEBAR FORM -->
         <div class="col-lg-3 no-print">
             <div class="cyber-card h-100">
-                <div class="card-header-bar">
-                    <div class="section-title"><i class="bi bi-terminal"></i> <span id="formTitle">บันทึกข้อมูล</span></div>
+                <div class="card-header-bar-form">
+                    <div class="section-title-hero">
+                        <div class="hero-icon hero-icon-form"><i class="bi bi-terminal-fill"></i></div>
+                        <div>
+                            <div class="hero-text hero-text-form" id="formTitle">บันทึกข้อมูล</div>
+                            <div class="hero-sub">CYBERPRINT · DATA ENTRY</div>
+                        </div>
+                    </div>
                 </div>
                 <div class="p-3">
                 <form id="orderForm">
@@ -701,7 +777,15 @@
                     <!-- COST SECTION -->
                     <div class="mt-3 no-print">
                         <div style="border-top:1px solid var(--border-color);margin:0 -12px;padding:16px 12px 0;">
-                            <div class="section-title mb-3"><i class="bi bi-box-seam" style="color:var(--accent-purple);"></i> บันทึกต้นทุนวัสดุ</div>
+                            <div class="cost-section-bar">
+                                <div class="section-title-hero">
+                                    <div class="hero-icon hero-icon-cost"><i class="bi bi-box-seam-fill"></i></div>
+                                    <div>
+                                        <div class="hero-text hero-text-cost">บันทึกต้นทุนวัสดุ</div>
+                                        <div class="hero-sub">COST &amp; MATERIAL TRACKING</div>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="row g-2 mb-3 align-items-end">
                                 <div class="col">
                                     <label class="form-label">รายการที่ซื้อ</label>
@@ -1287,7 +1371,7 @@
             document.getElementById('slipUploadStatus').innerHTML = '<i class="bi bi-check-circle me-1"></i>มีสลิปอยู่แล้ว';
         } else { clearSlip(); }
 
-        document.getElementById('formTitle').innerHTML = 'แก้ไขรายการ';
+        document.getElementById('formTitle').innerText = 'แก้ไขรายการ';
         const submitBtn = document.getElementById('submitBtn');
         submitBtn.innerHTML = '<i class="bi bi-cloud-arrow-up me-2"></i>UPDATE ONLINE';
         submitBtn.className = "btn btn-cyber-info flex-grow-1 py-2";
@@ -1307,7 +1391,7 @@
         document.getElementById('paymentMethod').value = "";
         document.getElementById('note').value = "";
         clearSlip();
-        document.getElementById('formTitle').innerHTML = 'บันทึกข้อมูล';
+        document.getElementById('formTitle').innerText = 'บันทึกข้อมูล';
         const submitBtn = document.getElementById('submitBtn');
         submitBtn.innerHTML = '<i class="bi bi-cloud-upload me-2"></i>EXECUTE SAVE';
         submitBtn.className = "btn btn-cyber-primary flex-grow-1 py-2";
