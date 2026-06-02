@@ -66,6 +66,120 @@
         }
         .brand-sub { font-size: 10px; color: var(--text-secondary); letter-spacing: 0.1em; text-transform: uppercase; }
 
+        /* ===== YEAR INPUT CUSTOM ===== */
+        .year-input-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        #yearSelector {
+            background: var(--bg-card2) !important;
+            border: 1px solid rgba(0,212,255,0.5) !important;
+            color: var(--accent-cyan) !important;
+            border-radius: 10px !important;
+            font-weight: 700;
+            font-size: 14px !important;
+            width: 105px;
+            text-align: center;
+            padding: 6px 28px 6px 10px !important;
+            transition: all 0.2s;
+            -moz-appearance: textfield;
+        }
+        #yearSelector::-webkit-outer-spin-button,
+        #yearSelector::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        #yearSelector:focus {
+            border-color: var(--accent-cyan) !important;
+            box-shadow: 0 0 0 3px rgba(0,212,255,0.15) !important;
+            outline: none;
+        }
+        .year-dropdown-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--accent-cyan);
+            cursor: pointer;
+            padding: 0;
+            font-size: 13px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+            z-index: 2;
+        }
+        .year-dropdown-btn:hover { opacity: 1; }
+
+        /* Year dropdown panel */
+        .year-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            min-width: 150px;
+            background: var(--bg-card);
+            border: 1px solid rgba(0,212,255,0.35);
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+            z-index: 9999;
+            overflow: hidden;
+            padding: 6px 0;
+        }
+        .year-panel.open { display: block; animation: fadeInDown 0.18s ease; }
+        @keyframes fadeInDown { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+
+        .year-panel-header {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            padding: 6px 14px 4px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 4px;
+        }
+        .year-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            transition: all 0.15s;
+            gap: 10px;
+        }
+        .year-option:hover { background: rgba(0,212,255,0.1); color: var(--accent-cyan); }
+        .year-option.active { color: var(--accent-cyan); background: rgba(0,212,255,0.08); }
+        .year-option .year-badge {
+            font-size: 10px;
+            background: rgba(124,92,252,0.2);
+            color: var(--accent-purple);
+            border: 1px solid rgba(124,92,252,0.3);
+            border-radius: 20px;
+            padding: 1px 7px;
+            font-weight: 600;
+        }
+        .year-option .year-badge.has-data {
+            background: rgba(0,212,255,0.15);
+            color: var(--accent-cyan);
+            border-color: rgba(0,212,255,0.3);
+        }
+        .year-panel-loading {
+            padding: 10px 14px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .year-panel-empty {
+            padding: 10px 14px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
         /* ===== CARDS ===== */
         .cyber-card {
             background: var(--bg-card);
@@ -172,7 +286,7 @@
         }
         .btn-cyber-info:hover { opacity: 0.88; color: #000; transform: translateY(-1px); }
 
-        /* ===== ALERT STATS (compat) ===== */
+        /* ===== ALERT STATS ===== */
         .alert-cyber-total { background: linear-gradient(135deg, rgba(124,92,252,0.15), rgba(79,142,247,0.07)); border: 1px solid rgba(124,92,252,0.28); color: var(--accent-cyan); border-radius: 14px; position: relative; overflow: hidden; }
         .alert-cyber-total::before { content:''; position:absolute; top:0;left:0;right:0;height:2px; background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan)); }
         .alert-cyber-paid { background: linear-gradient(135deg, rgba(76,175,125,0.15), rgba(0,212,255,0.07)); border: 1px solid rgba(76,175,125,0.28); color: var(--success); border-radius: 14px; position: relative; overflow: hidden; }
@@ -255,7 +369,6 @@
         }
         .slip-modal-close:hover { background: rgba(244,66,113,0.25); }
 
-
         /* ===== TABS ===== */
         .tab-bar {
             display: flex; gap: 4px;
@@ -327,9 +440,30 @@
     <div class="d-flex align-items-center gap-3">
         <span id="cloudStatus" class="badge bg-secondary status-indicator"><i class="bi bi-arrow-repeat me-1"></i>CONNECTING...</span>
         <div class="d-flex align-items-center gap-2">
-            <span style="font-size:11px;color:var(--text-secondary);font-weight:600;letter-spacing:0.06em;">YEAR</span>
-            <select id="yearSelector" class="form-select" style="width:110px;" onchange="switchMonth()">
-            </select>
+            <!-- ===== YEAR INPUT แบบกรอกเอง + dropdown ปีที่มีข้อมูล ===== -->
+            <span style="font-size:11px;color:var(--text-secondary);font-weight:600;letter-spacing:0.06em;">ปี พ.ศ.</span>
+            <div class="year-input-wrap" id="yearInputWrap">
+                <input 
+                    type="number" 
+                    id="yearSelector" 
+                    min="2500" 
+                    max="2599" 
+                    placeholder="พ.ศ."
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();switchMonth();closeYearPanel();}"
+                    onblur="onYearBlur()"
+                    autocomplete="off"
+                >
+                <button class="year-dropdown-btn" type="button" onclick="toggleYearPanel()" title="เลือกปีที่มีข้อมูล">
+                    <i class="bi bi-chevron-down" id="yearChevron"></i>
+                </button>
+                <div class="year-panel" id="yearPanel">
+                    <div class="year-panel-header"><i class="bi bi-database me-1"></i>ปีที่มีข้อมูล</div>
+                    <div id="yearPanelContent">
+                        <div class="year-panel-loading"><i class="bi bi-hourglass-split me-1"></i>กำลังโหลด...</div>
+                    </div>
+                </div>
+            </div>
+            <!-- ===== END YEAR INPUT ===== -->
             <span style="font-size:11px;color:var(--text-secondary);font-weight:600;letter-spacing:0.06em;">MONTH</span>
             <select id="monthSelector" class="form-select" style="width:180px;" onchange="switchMonth()">
                 <option value="01">01 | มกราคม</option>
@@ -472,7 +606,7 @@
                 </div>
 
                 <div class="p-3">
-                    <!-- STAT CARDS (แสดงทุก tab) -->
+                    <!-- STAT CARDS -->
                     <div class="row g-2 mb-3 alert-container">
                         <div class="col-md-4">
                             <div class="stat-card stat-card-total" style="display:flex;align-items:center;gap:16px;">
@@ -563,6 +697,7 @@
                             </div>
                         </div>
                     </div>
+
                     <!-- COST SECTION -->
                     <div class="mt-3 no-print">
                         <div style="border-top:1px solid var(--border-color);margin:0 -12px;padding:16px 12px 0;">
@@ -626,7 +761,6 @@
                             </div>
                         </div>
                     </div>
-
                     </div><!-- end panel-table -->
 
                     <div class="tab-panel" id="panel-chart">
@@ -658,8 +792,8 @@
         <div id="confirmTitle" style="font-size:16px;font-weight:700;color:#fff;margin-bottom:8px;"></div>
         <div id="confirmMsg" style="font-size:13px;color:var(--text-secondary);margin-bottom:24px;line-height:1.6;"></div>
         <div style="display:flex;gap:10px;justify-content:center;">
-            <button id="confirmCancel" style="flex:1;padding:10px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--text-secondary);font-weight:600;font-size:13px;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.06)'">ยกเลิก</button>
-            <button id="confirmOk" style="flex:1;padding:10px;border-radius:10px;background:linear-gradient(135deg,#f44271,#e040fb);border:none;color:#fff;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 4px 16px rgba(244,66,113,0.35);transition:all 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">ยืนยัน</button>
+            <button id="confirmCancel" style="flex:1;padding:10px;border-radius:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:var(--text-secondary);font-weight:600;font-size:13px;cursor:pointer;" onclick="document.getElementById('confirmModal').style.display='none'">ยกเลิก</button>
+            <button id="confirmOk" style="flex:1;padding:10px;border-radius:10px;background:linear-gradient(135deg,#f44271,#e040fb);border:none;color:#fff;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 4px 16px rgba(244,66,113,0.35);">ยืนยัน</button>
         </div>
     </div>
 </div>
@@ -682,26 +816,107 @@
     const currentSystemMonth = String(new Date().getMonth() + 1).padStart(2, '0');
     const currentSystemYear = new Date().getFullYear() + 543;
 
-    // สร้าง dropdown ปี พ.ศ. (ย้อนหลัง 3 ปี + ปัจจุบัน + ปีหน้า)
-    function buildYearSelector() {
-        const sel = document.getElementById('yearSelector');
-        sel.innerHTML = '';
-        for (let y = currentSystemYear + 1; y >= currentSystemYear - 3; y--) {
-            const opt = document.createElement('option');
-            opt.value = y;
-            opt.text = 'พ.ศ. ' + y;
-            if (y === currentSystemYear) opt.selected = true;
-            sel.appendChild(opt);
-        }
-    }
-    buildYearSelector();
+    // ===== YEAR SELECTOR LOGIC =====
+    let yearPanelOpen = false;
+    let availableYears = []; // ปีที่มีข้อมูลใน Firebase
 
+    // ตั้งค่าเริ่มต้น
+    document.getElementById('yearSelector').value = currentSystemYear;
     document.getElementById('monthSelector').value = currentSystemMonth;
 
     let currentMonth = currentSystemMonth;
     let currentYear = String(currentSystemYear);
     let dbOrders = {};
 
+    // โหลดปีที่มีข้อมูลจาก Firebase (ดึง root keys)
+    async function loadAvailableYears() {
+        try {
+            const res = await fetch(`${FIREBASE_URL}/.json?shallow=true`);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data) { availableYears = []; renderYearPanel(); return; }
+            // กรอง keys ที่เป็นตัวเลขปี พ.ศ. (2500-2599)
+            availableYears = Object.keys(data)
+                .filter(k => /^\d{4}$/.test(k) && parseInt(k) >= 2500 && parseInt(k) <= 2599)
+                .map(k => parseInt(k))
+                .sort((a, b) => b - a); // เรียงจากใหม่ไปเก่า
+            renderYearPanel();
+        } catch(e) {
+            availableYears = [];
+            renderYearPanel();
+        }
+    }
+
+    function renderYearPanel() {
+        const content = document.getElementById('yearPanelContent');
+        const curYear = parseInt(document.getElementById('yearSelector').value) || currentSystemYear;
+
+        if (availableYears.length === 0) {
+            content.innerHTML = `<div class="year-panel-empty"><i class="bi bi-inbox me-1"></i>ยังไม่มีข้อมูลในระบบ</div>`;
+            return;
+        }
+
+        let html = '';
+        // แสดงปีปัจจุบัน (ปีที่กำลังดู) ถ้ายังไม่มีข้อมูล ก็แสดงด้วย
+        const allYears = [...new Set([curYear, ...availableYears])].sort((a,b) => b - a);
+
+        allYears.forEach(year => {
+            const hasData = availableYears.includes(year);
+            const isActive = year === curYear;
+            html += `
+                <div class="year-option ${isActive ? 'active' : ''}" onclick="selectYear(${year})">
+                    <span>พ.ศ. ${year}</span>
+                    <span class="year-badge ${hasData ? 'has-data' : ''}">${hasData ? 'มีข้อมูล' : 'ใหม่'}</span>
+                </div>`;
+        });
+        content.innerHTML = html;
+    }
+
+    function toggleYearPanel() {
+        const panel = document.getElementById('yearPanel');
+        const chevron = document.getElementById('yearChevron');
+        yearPanelOpen = !yearPanelOpen;
+        if (yearPanelOpen) {
+            renderYearPanel();
+            panel.classList.add('open');
+            chevron.className = 'bi bi-chevron-up';
+            // โหลดใหม่ทุกครั้งที่เปิด เพื่อให้ข้อมูลล่าสุด
+            loadAvailableYears();
+        } else {
+            closeYearPanel();
+        }
+    }
+
+    function closeYearPanel() {
+        document.getElementById('yearPanel').classList.remove('open');
+        document.getElementById('yearChevron').className = 'bi bi-chevron-down';
+        yearPanelOpen = false;
+    }
+
+    function selectYear(year) {
+        document.getElementById('yearSelector').value = year;
+        closeYearPanel();
+        switchMonth();
+    }
+
+    function onYearBlur() {
+        // หน่วงเวลาเล็กน้อยเพื่อให้ click บน option ทำงานได้ก่อน
+        setTimeout(() => {
+            closeYearPanel();
+            const val = parseInt(document.getElementById('yearSelector').value);
+            if (val >= 2500 && val <= 2599) {
+                switchMonth();
+            }
+        }, 200);
+    }
+
+    // ปิด panel เมื่อคลิกนอก
+    document.addEventListener('click', function(e) {
+        if (yearPanelOpen && !document.getElementById('yearInputWrap').contains(e.target)) {
+            closeYearPanel();
+        }
+    });
+    // ===== END YEAR SELECTOR =====
 
     function showConfirm(title, msg, onOk) {
         document.getElementById('confirmTitle').innerText = title;
@@ -795,8 +1010,13 @@
     }
 
     async function loadMonthData() {
+        const yearVal = parseInt(document.getElementById('yearSelector').value);
+        // ตรวจสอบค่าปีที่กรอก
+        if (!yearVal || yearVal < 2500 || yearVal > 2599) {
+            document.getElementById('yearSelector').value = currentSystemYear;
+        }
         currentMonth = document.getElementById('monthSelector').value;
-        currentYear = document.getElementById('yearSelector').value;
+        currentYear = String(document.getElementById('yearSelector').value);
         const monthIndex = parseInt(currentMonth) - 1;
         document.getElementById('tableTitle').innerHTML = `รายการประจำเดือน ${monthNamesNames[monthIndex]} ${currentYear}`;
         resetForm();
@@ -915,8 +1135,6 @@
         document.getElementById('costQty').value = cost.qty || 1;
         document.getElementById('costUnitPrice').value = cost.unitPrice || cost.price;
         document.getElementById('costPrice').value = cost.price;
-
-        // เปลี่ยนปุ่มเพิ่มเป็นปุ่มอัพเดต
         const addBtn = document.querySelector('[onclick="addCost()"]');
         addBtn.innerHTML = '<i class="bi bi-check-circle me-1"></i>อัพเดต';
         addBtn.onclick = async function() {
@@ -937,8 +1155,6 @@
         document.getElementById('costQty').value = '1';
         document.getElementById('costUnitPrice').value = '';
         document.getElementById('costPrice').value = '';
-        const addBtn = document.querySelector('[onclick]');
-        // หา button เพิ่ม แล้ว reset กลับ
         document.querySelectorAll('button').forEach(btn => {
             if (btn.innerHTML.includes('อัพเดต')) {
                 btn.innerHTML = '<i class="bi bi-plus-circle me-1"></i>เพิ่ม';
@@ -1047,9 +1263,9 @@
             currentMonth = orderMonthStr;
             document.getElementById('monthSelector').value = currentMonth;
         }
-    
-
-    loadMonthData();
+        // หลังบันทึกให้โหลด availableYears ใหม่ด้วย
+        loadAvailableYears();
+        loadMonthData();
     });
 
     function editOrder(key) {
@@ -1108,8 +1324,7 @@
     async function deleteOrder(key) {
         showConfirm('ลบรายการงาน', 'ต้องการลบรายการนี้ออกจากระบบคลาวด์? ทุกเครื่องจะถูกลบเหมือนกัน', async () => {
             await apiRequest(`/${currentYear}/months/${currentMonth}/${key}`, 'DELETE');
-        
-    loadMonthData();
+            loadMonthData();
         });
     }
 
@@ -1117,8 +1332,7 @@
         const monthIndex = parseInt(currentMonth) - 1;
         showConfirm('ล้างข้อมูลเดือน', `ต้องการล้างข้อมูลทั้งหมดของเดือน ${monthNamesNames[monthIndex]} ใช่หรือไม่? ข้อมูลจะหายถาวร`, async () => {
             await apiRequest(`/${currentYear}/months/${currentMonth}`, 'DELETE');
-        
-    loadMonthData();
+            loadMonthData();
         });
     }
 
@@ -1129,13 +1343,6 @@
         document.getElementById('printDate').innerText = `${now.getDate()} / ${now.getMonth()+1} / ${now.getFullYear()+543}`;
         window.print();
     }
-
-
-    loadMonthData();
-
-
-
-
 
     // ===== TABS =====
     function switchTab(tab) {
@@ -1148,13 +1355,11 @@
         document.getElementById('table-actions').style.display = tab === 'table' ? 'flex' : 'none';
         if (tab === 'chart') loadChartData();
     }
-    // ===== END TABS =====
 
     // ===== CHART =====
     let revenueChart = null;
 
     async function loadChartData() {
-        const year = new Date().getFullYear();
         document.getElementById('chartYear').innerText = 'ปี พ.ศ. ' + currentYear;
         const promises = Array.from({length: 12}, (_, i) => {
             return apiRequest('/' + currentYear + '/months/' + String(i + 1).padStart(2, '0'));
@@ -1198,9 +1403,10 @@
             }
         });
     }
-    // ===== END CHART =====
 
+    // เริ่มต้นโหลดข้อมูล
     loadMonthData();
+    loadAvailableYears();
 </script>
 </body>
 </html>
