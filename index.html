@@ -495,6 +495,7 @@
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 </head>
 <body>
 
@@ -594,6 +595,8 @@
                             <option value="เอ็กสแตน">เอ็กสแตน</option>
                             <option value="พลาสวูด">พลาสวูด</option>
                             <option value="โรลอัพ">โรลอัพ</option>
+                            <option value="สติกเกอร์ฟิวเจอร์บอร์ด">สติกเกอร์ฟิวเจอร์บอร์ด</option>
+                            <option value="โปสเตอร์">โปสเตอร์</option>
                         </select>
                     </div>
                     <div class="mb-3">
@@ -1453,10 +1456,7 @@
             if (!data) return 0;
             return Object.values(data).reduce((s, o) => s + (o.payment === 'จ่ายแล้ว' ? o.quantity * o.unitPrice : 0), 0);
         });
-        const unpaids = results.map(data => {
-            if (!data) return 0;
-            return Object.values(data).reduce((s, o) => s + (o.payment !== 'จ่ายแล้ว' ? o.quantity * o.unitPrice : 0), 0);
-        });
+        // unpaids ไม่แสดงในกราฟแล้ว
         const labels = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
         const ctx = document.getElementById('revenueChart').getContext('2d');
         if (revenueChart) revenueChart.destroy();
@@ -1465,26 +1465,62 @@
             data: {
                 labels: labels,
                 datasets: [
-                    { label: 'จ่ายแล้ว', data: paids, backgroundColor: 'rgba(76,175,125,0.75)', borderColor: 'rgba(76,175,125,1)', borderWidth: 1, borderRadius: 6, borderSkipped: false },
-                    { label: 'ค้างจ่าย', data: unpaids, backgroundColor: 'rgba(244,66,113,0.75)', borderColor: 'rgba(244,66,113,1)', borderWidth: 1, borderRadius: 6, borderSkipped: false }
+                    {
+                        label: 'ยอดรวม (จ่ายแล้ว)',
+                        data: paids,
+                        backgroundColor: function(ctx) {
+                            const chart = ctx.chart;
+                            const {chartArea} = chart;
+                            if (!chartArea) return 'rgba(76,175,125,0.75)';
+                            const gradient = chart.ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                            gradient.addColorStop(0, 'rgba(0,212,255,0.9)');
+                            gradient.addColorStop(1, 'rgba(76,175,125,0.75)');
+                            return gradient;
+                        },
+                        borderColor: 'rgba(0,212,255,0.9)',
+                        borderWidth: 1,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }
                 ]
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
                 interaction: { mode: 'index', intersect: false },
+                layout: { padding: { top: 36 } },
                 plugins: {
-                    legend: { labels: { color: 'rgba(255,255,255,0.7)', font: { size: 12 }, usePointStyle: true } },
+                    legend: { labels: { color: 'rgba(255,255,255,0.75)', font: { size: 13 }, usePointStyle: true, padding: 20 } },
                     tooltip: {
-                        backgroundColor: 'rgba(17,19,58,0.95)', borderColor: 'rgba(124,92,252,0.4)', borderWidth: 1,
-                        titleColor: '#fff', bodyColor: 'rgba(255,255,255,0.75)', padding: 12,
-                        callbacks: { label: function(c) { return ' ' + c.dataset.label + ': ' + c.parsed.y.toLocaleString() + ' บ.'; } }
+                        backgroundColor: 'rgba(17,19,58,0.95)', borderColor: 'rgba(0,212,255,0.4)', borderWidth: 1,
+                        titleColor: '#fff', bodyColor: 'rgba(255,255,255,0.8)', padding: 14,
+                        titleFont: { size: 13 }, bodyFont: { size: 13 },
+                        callbacks: { label: function(c) { return '  ' + c.dataset.label + ': ' + c.parsed.y.toLocaleString() + ' บาท'; } }
+                    },
+                    datalabels: {
+                        display: function(ctx) { return ctx.dataset.data[ctx.dataIndex] > 0; },
+                        anchor: 'end', align: 'top',
+                        color: '#fff',
+                        font: { size: 12, weight: '700', family: "'Inter', sans-serif" },
+                        formatter: function(value) {
+                            if (value >= 1000) return (value/1000).toFixed(value%1000===0?0:1) + 'K';
+                            return value.toLocaleString();
+                        },
+                        textShadowColor: 'rgba(0,0,0,0.8)',
+                        textShadowBlur: 4
                     }
                 },
                 scales: {
-                    x: { stacked: true, grid: { color: 'rgba(124,92,252,0.08)' }, ticks: { color: 'rgba(255,255,255,0.6)', font: { size: 12 } } },
-                    y: { stacked: true, grid: { color: 'rgba(124,92,252,0.1)' }, ticks: { color: 'rgba(255,255,255,0.6)', font: { size: 11 }, callback: function(v) { return v.toLocaleString(); } } }
+                    x: {
+                        grid: { color: 'rgba(124,92,252,0.08)' },
+                        ticks: { color: 'rgba(255,255,255,0.75)', font: { size: 13, weight: '600' } }
+                    },
+                    y: {
+                        grid: { color: 'rgba(124,92,252,0.1)' },
+                        ticks: { color: 'rgba(255,255,255,0.65)', font: { size: 12 }, callback: function(v) { return v.toLocaleString(); } }
+                    }
                 }
-            }
+            },
+            plugins: [ChartDataLabels]
         });
     }
 
